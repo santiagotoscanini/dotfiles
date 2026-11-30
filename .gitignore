@@ -6,3 +6,7 @@
 # macOS
 **/.DS_Store
 
+
+# OpenLogi follows the linked config.toml and writes its lock and backups next to it
+linked/openlogi/config.toml.lock
+linked/openlogi/config.toml.backup.*
