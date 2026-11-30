@@ -83,11 +83,11 @@ button_spy = false
 sidetone = false
 
 [devices."unit:42c79f46".bindings.GestureButton]
-Up = "TogglePrecisionMode"
+Up = "MissionControl"
 Down = "ShowDesktop"
 Left = "PrevTab"
 Right = "NextTab"
-Click = "AppExpose"
+Click = "ShowActionsRing"
 
 [devices."unit:42c79f46".smartshift]
 mode = "ratchet"
