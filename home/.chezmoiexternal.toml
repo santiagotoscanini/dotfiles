@@ -52,3 +52,16 @@
     checksum.sha256 = "e97582f76237d1dd4cb27f5051e8a98587733f98837d43d74d2e3330436d7c79"
     path = "supabase"
     executable = true
+
+# ---- Keyboard firmware (QMK) ----
+# QMK Firmware, which local builds need (QMK_HOME), on the profiles in
+# .chezmoidata/qmk.yaml (.chezmoiignore skips it elsewhere). Shallow: only
+# master's latest commit and its submodules (ChibiOS, LUFA, …), not the full
+# history. Pulled weekly like the rest; `chezmoi apply -R` pulls now. The
+# toolchains and flashers aren't externals: see run_onchange_before_10-brew-bundle.
+[".local/share/qmk_firmware"]
+    type = "git-repo"
+    url = "https://github.com/qmk/qmk_firmware.git"
+    refreshPeriod = "168h"
+    clone.args = ["--depth=1", "--branch=master", "--recurse-submodules", "--shallow-submodules"]
+    pull.args = ["--ff-only", "--recurse-submodules"]

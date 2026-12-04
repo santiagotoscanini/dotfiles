@@ -164,4 +164,15 @@ if profile == "work"
   brew "libpq", link: true  # psql for the local Supabase DB (supabase/scripts/load-on-demand.sh)
   brew "cloudflared"     # Cloudflare tunnel to the local API for Twilio and LiveKit webhooks
   cask "ngrok"           # Tunnel to the local API for webhook testing
+
+  # ---- Keyboard firmware (QMK) ----
+  # Same profiles as home/.chezmoidata/qmk.yaml, which adds the toolchains,
+  # flashers and QMK Firmware checkout. The Homebrew tap qmk/qmk is stale
+  # (GCC 8); QMK's own installer uses uv, so this does too. `with:` adds the
+  # two packages from qmk_firmware/requirements.txt the CLI doesn't pull in.
+  uv "qmk", with: %w[argcomplete colorama]  # QMK CLI: builds and flashes the Corne keymap in qmk/
+  brew "make"      # GNU make 4 as gmake, which qmk prefers to macOS's make 3.81
+  brew "hidapi"    # HID access for `qmk console` (keyboard debug output)
+  brew "libusb"    # USB access for qmk's bootloader detection (pyusb)
+  brew "dos2unix"  # Line-ending fixer `qmk doctor` requires (qmk format-text)
 end

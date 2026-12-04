@@ -1,0 +1,22 @@
+# QMK keyboard firmware tooling (qmk/README.md).
+#
+# profiles: which machines get it. They get the QMK Firmware checkout
+# (.chezmoiexternal.toml; .chezmoiignore skips it elsewhere), the QMK_*
+# variables (dot_config/zsh/dot_zshenv.tmpl) and the toolchains and flashers
+# below. The qmk CLI itself is a `uv` entry in the Brewfile's work section:
+# move it along with this list.
+#
+# toolchains / flashutils: what QMK's own installer (https://install.qmk.fm)
+# downloads, pinned here instead of "latest". run_onchange_before_10-brew-bundle
+# unpacks them into ~/.local/share/qmk (QMK_DISTRIB_DIR), whose bin/ the qmk
+# CLI puts first on PATH. Bump url and sha256 together, from the release pages:
+#   https://github.com/qmk/qmk_toolchains/releases  (GCC for AVR and ARM)
+#   https://github.com/qmk/qmk_flashutils/releases  (dfu-programmer, avrdude, …)
+qmk:
+  profiles: [work]
+  toolchains:
+    url: https://github.com/qmk/qmk_toolchains/releases/download/v15.2.0-1/qmk_toolchains-gcc15.2.0-host_macosARM64.tar.zst
+    sha256: e0be63992dc2fd87d8a0fa03e2e27e37f889dcbac41dc9096764f44601fdb63a
+  flashutils:
+    url: https://github.com/qmk/qmk_flashutils/releases/download/20260711/qmk_flashutils-20260711-macosARM64.tar.zst
+    sha256: baa69b9bb6545d69ae7a9dd35873aa7d2c6358bf7b15e049e7ca842afad058e0

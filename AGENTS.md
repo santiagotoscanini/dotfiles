@@ -41,8 +41,8 @@ There is no other tooling: no build step, no custom CLI.
 |---|---|
 | `Brewfile` | Ruby DSL: `brew`, `cask`, `mas`, `npm` entries in base / `if mobile` / `if profile == "personal"` / `if profile == "work"` sections, grouped by purpose with a trailing comment each |
 | `home/.chezmoi.toml.tmpl` | `chezmoi init` questions (`promptChoiceOnce` / `promptStringOnce`) → `[data]` plus chezmoi settings (edit command, diff pager, autoCommit, scriptEnv) |
-| `home/.chezmoidata/*.yaml` | Static data merged into templates: `identity` (name, GitHub user, personal email), `devDir` (projects folder: `~/Development/{personal,work}`, fixed), `ssh.key` (the one SSH key, `id_ed25519`), `ssh.s2` (home server host, user, the Proton Pass reference of its shared key, its pinned host key and the WireGuard tunnel name prefix), `macos.defaults` and `macos.restart`. **Cannot contain templates.** |
-| `home/.chezmoiexternal.toml` | Downloaded third-party code: Oh My Zsh, powerlevel10k, zsh-vi-mode (`archive`, `exact`), TPM. Weekly refresh |
+| `home/.chezmoidata/*.yaml` | Static data merged into templates: `identity` (name, GitHub user, personal email), `devDir` (projects folder: `~/Development/{personal,work}`, fixed), `ssh.key` (the one SSH key, `id_ed25519`), `ssh.s2` (home server host, user, the Proton Pass reference of its shared key, its pinned host key and the WireGuard tunnel name prefix), `macos.defaults` and `macos.restart`, `qmk` (profiles that get the QMK tooling, pinned toolchain and flasher downloads). **Cannot contain templates.** |
+| `home/.chezmoiexternal.toml` | Downloaded third-party code: Oh My Zsh, powerlevel10k, zsh-vi-mode (`archive`, `exact`), TPM, the pinned Supabase CLI (work), and a shallow QMK Firmware `git-repo` in `~/.local/share/qmk_firmware` (QMK profiles). Weekly refresh |
 | `home/.chezmoiignore` | Template. Skips docs (`**/README.md`), runtime caches inside externals, work-only files on personal, and VS Code when it isn't installed (`stat`) |
 | `home/.chezmoiremove` | Targets deleted on apply: files an earlier version of the repo deployed and no longer does. Add a line when you delete or rename a deployed file |
 | `home/.chezmoiscripts/` | Setup scripts (see below). Never deployed as files |
@@ -56,7 +56,7 @@ There is no other tooling: no build step, no custom CLI.
 | `home/private_dot_ssh/private_config.tmpl` | `~/.ssh/config` (0600 inside a 0700 dir) |
 | `home/dot_local/bin/executable_s2-proxy.tmpl` | `~/.local/bin/s2-proxy`, S2 machines only: `ProxyCommand` of `Host s2`. Direct at home or when the WireGuard app tunnel is up; otherwise through one shared background wireproxy per account (127.0.0.1:40000+uid), started with the tunnel config read from the keychain |
 | `linked/` | Real files for apps that rewrite them: VS Code, Claude Code, process-compose and OpenLogi settings, Neovim's plugin lockfile |
-| `qmk/` | QMK External Userspace for the Corne keymap. Not deployed |
+| `qmk/` | QMK External Userspace for the Corne keymap (`qmk.json`, `keyboards/crkbd/keymaps/santi_km/`). Not deployed. Its personal macro strings are in a git-ignored `secrets.h`; build output is ignored too. CI: `.github/workflows/qmk.yml` |
 
 ## Scripts (`home/.chezmoiscripts/`)
 
@@ -69,7 +69,7 @@ A template that renders to empty or whitespace is skipped, which is how
 
 | Script | Kind | Re-runs when |
 |---|---|---|
-| `run_onchange_before_10-brew-bundle` | `brew bundle --no-upgrade`, with `HOMEBREW_DOTFILES_PROFILE` and `HOMEBREW_DOTFILES_MOBILE`; on work machines it then clones hydra into `~/Development/personal/hydra` if missing (never pulls) and runs its `make link` (build, symlink `~/.local/bin/hydra`, unlink a Homebrew copy). In an account that does not own the Homebrew prefix it runs as the owner through `sudo`, Brewfile on stdin (Homebrew supports one owning account; see README "Several accounts on one Mac") | Brewfile sha256, profile or mobile answer changes (all embedded in a comment) |
+| `run_onchange_before_10-brew-bundle` | `brew bundle --no-upgrade`, with `HOMEBREW_DOTFILES_PROFILE` and `HOMEBREW_DOTFILES_MOBILE`; on work machines it then clones hydra into `~/Development/personal/hydra` if missing (never pulls) and runs its `make link` (build, symlink `~/.local/bin/hydra`, unlink a Homebrew copy). On the QMK profiles (`.chezmoidata/qmk.yaml`) it unpacks QMK's pinned toolchains and flashers into `~/.local/share/qmk` when the pins change (chezmoi can't: the tarball has hard links). In an account that does not own the Homebrew prefix it runs as the owner through `sudo`, Brewfile on stdin (Homebrew supports one owning account; see README "Several accounts on one Mac") | Brewfile sha256, profile or mobile answer, or QMK pins change (all embedded in a comment) |
 | `run_onchange_after_10-macos` | `mkdir -p` the projects/screenshot folders, `defaults write`, `killall`; on mobile development machines, `xcode-select --switch` to Xcode, license, first launch (`sudo`), iOS Simulator download. Fails (so it re-runs) while Xcode is missing or `sudo` has no terminal | `macos.yaml`, `folders.yaml` or the mobile answer changes |
 | `run_onchange_after_20-ssh-and-github` | `ssh-keygen` if missing, `allowed_signers`, `gh auth login` if needed, uploads the key as auth + signing key where GitHub lacks it, adds GitHub's host keys (from `gh api meta`) to `known_hosts`, installs missing gh extensions (`gh-stack`); on S2 machines, `pass-cli login` if needed and copies the S2 key from Proton Pass to `~/.ssh/s2` and adds S2's pinned host key to `known_hosts` | key, emails, GitHub user, S2 answer or the gh extension list change. Last on purpose: interactive (browser); a failure doesn't block the others and is retried next apply |
 

@@ -120,7 +120,7 @@ Brewfile               every package, split into base / personal / work
 home/                  what ends up in $HOME (chezmoi source state)
 ├── .chezmoi.toml.tmpl     init questions → ~/.config/chezmoi/chezmoi.toml
 ├── .chezmoidata/          static data: identity, SSH keys, macOS preferences
-├── .chezmoiexternal.toml  third-party downloads (Oh My Zsh, plugins, TPM)
+├── .chezmoiexternal.toml  third-party downloads (Oh My Zsh, plugins, TPM, QMK Firmware)
 ├── .chezmoiignore         files skipped per profile or when an app is missing
 ├── .chezmoiscripts/       the 3 setup scripts: Brewfile, macOS, SSH and GitHub
 ├── .chezmoitemplates/     the shared start of every script

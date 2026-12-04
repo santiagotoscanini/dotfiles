@@ -11,8 +11,9 @@
 #   Profile:         {{ .profile }}
 #   Mobile:          {{ dig "mobileDev" false . }}
 #
-# On work machines it then makes sure hydra runs from its checkout (see the
-# end of the script).
+# On work machines it then makes sure hydra runs from its checkout, and on
+# the QMK profiles (.chezmoidata/qmk.yaml) it installs QMK's toolchains and
+# flashers (see the end of the script).
 #
 # --no-upgrade keeps apply predictable: it only installs what is missing.
 # Upgrade on your own schedule with `brew upgrade`. Nothing is ever
@@ -55,5 +56,36 @@ if [ ! -d "$hydra_dir/.git" ]; then
 fi
 log "Building hydra and linking it into ~/.local/bin"
 PATH="$prefix/bin:$PATH" make -C "$hydra_dir" link
+{{- end }}
+{{- if has .profile .qmk.profiles }}
+
+# QMK's toolchains and flashers, pinned in .chezmoidata/qmk.yaml (their URLs
+# are in this rendered script, so a bump re-runs it):
+#   {{ .qmk.toolchains.url }}
+#   {{ .qmk.flashutils.url }}
+# Laid out the way QMK's installer does it, in QMK_DISTRIB_DIR: the toolchain
+# at the top, the flashers in bin/. Not chezmoi externals because the toolchain
+# tarball holds hard links, which chezmoi's tar reader rejects; macOS's tar
+# unpacks .tar.zst itself. A changed pin replaces the whole folder.
+qmk_dir={{ joinPath .chezmoi.homeDir ".local/share/qmk" | quote }}
+qmk_pins={{ printf "%s %s" .qmk.toolchains.url .qmk.flashutils.url | quote }}
+if [ "$(cat "$qmk_dir/etc/pins" 2>/dev/null)" != "$qmk_pins" ]; then
+  log "Installing QMK toolchains and flashers into $qmk_dir"
+  qmk_tmp="$(mktemp -d)"
+  trap 'rm -rf "$qmk_tmp"' EXIT
+  qmk_fetch() {  # url sha256 -> path of the verified download
+    curl -fsSL "$1" -o "$qmk_tmp/${1##*/}"
+    echo "$2  $qmk_tmp/${1##*/}" | shasum -a 256 -c --quiet - >&2
+    echo "$qmk_tmp/${1##*/}"
+  }
+  toolchains="$(qmk_fetch {{ .qmk.toolchains.url | quote }} {{ .qmk.toolchains.sha256 | quote }})"
+  flashutils="$(qmk_fetch {{ .qmk.flashutils.url | quote }} {{ .qmk.flashutils.sha256 | quote }})"
+  rm -rf "$qmk_dir"
+  mkdir -p "$qmk_dir/bin" "$qmk_dir/etc"
+  tar -xf "$toolchains" -C "$qmk_dir" --strip-components=1
+  tar -xf "$flashutils" -C "$qmk_dir/bin"
+  mv "$qmk_dir"/bin/flashutils_release* "$qmk_dir/etc/"
+  printf '%s\n' "$qmk_pins" > "$qmk_dir/etc/pins"
+fi
 {{- end }}
 {{ end -}}

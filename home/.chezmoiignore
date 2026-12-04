@@ -23,6 +23,12 @@ README.md
 .local/bin/supabase
 {{- end }}
 
+# ---- QMK Firmware checkout (profiles in .chezmoidata/qmk.yaml) ----
+{{- if not (has .profile .qmk.profiles) }}
+.local/share/qmk_firmware
+.local/share/qmk_firmware/**
+{{- end }}
+
 # ---- Apps that aren't installed ----
 # Their settings are deployed automatically once the app is installed
 # (next `chezmoi apply`), instead of creating folders for missing apps.

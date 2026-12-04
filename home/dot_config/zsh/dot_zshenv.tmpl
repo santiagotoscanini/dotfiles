@@ -57,6 +57,17 @@ path=($GOPATH/bin $path)
 # Stack traces show module paths (github.com/org/repo/pkg/x.go), not disk ones.
 export GOFLAGS=-trimpath
 
+{{- if has .profile .qmk.profiles }}
+
+# QMK keyboard firmware ($DOTFILES_DIR/qmk/README.md). Toolchains, flashers
+# and the QMK Firmware checkout are chezmoi externals; the qmk CLI is a uv
+# entry in the Brewfile. QMK_USERSPACE makes `qmk` find the keymap from any
+# directory, with no qmk.ini to keep.
+export QMK_DISTRIB_DIR=$XDG_DATA_HOME/qmk
+export QMK_HOME=$XDG_DATA_HOME/qmk_firmware
+export QMK_USERSPACE=$DOTFILES_DIR/qmk
+{{- end }}
+
 # Default applications
 export EDITOR='nvim'
 export SANTREE_EDITOR='nvim'
