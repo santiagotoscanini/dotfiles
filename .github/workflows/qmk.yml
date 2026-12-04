@@ -1,0 +1,53 @@
+# Builds the Corne firmware in qmk/ against QMK Firmware's master, on every
+# change to qmk/ and weekly, so a breaking QMK change shows up here before a
+# local build hits it. The .hex is attached to each run as the "firmware"
+# artifact; flash it with `qmk flash <file>.hex`.
+#
+# QMK's template workflow (qmk/.github qmk_userspace_build.yml) expects the
+# userspace at the repo root; this is the same steps for qmk/ in a subfolder.
+# secrets.h is not in git, so the macro keys type nothing in this build.
+name: QMK firmware
+
+on:
+  push:
+    paths: ["qmk/**", ".github/workflows/qmk.yml"]
+  pull_request:
+    paths: ["qmk/**", ".github/workflows/qmk.yml"]
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/qmk/qmk_cli:latest
+    env:
+      QMK_HOME: ${{ github.workspace }}/qmk_firmware
+      QMK_USERSPACE: ${{ github.workspace }}/dotfiles/qmk
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: dotfiles
+          sparse-checkout: qmk
+
+      - uses: actions/checkout@v6
+        with:
+          repository: qmk/qmk_firmware
+          ref: master
+          path: qmk_firmware
+          submodules: recursive
+
+      - run: pip install -r qmk_firmware/requirements.txt
+
+      - run: qmk userspace-doctor
+
+      - run: qmk userspace-compile
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: dotfiles/qmk/*.hex
+          if-no-files-found: error

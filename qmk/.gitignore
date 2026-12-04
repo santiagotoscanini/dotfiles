@@ -1,0 +1,7 @@
+# Personal macro strings (keymaps/santi_km/secrets.h.example is the template)
+secrets.h
+# Build output: `qmk compile` writes firmware here; CI publishes it
+*.hex
+*.bin
+*.uf2
+.build/

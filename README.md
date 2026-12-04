@@ -53,7 +53,8 @@ terminal afterwards. Neovim and tmux install their own plugins the first time th
 (`vim.pack` with `home/dot_config/nvim/lua/plugins.lua`; TPM from `tmux.conf`). A few things are left as one-time manual steps, because
 they're rarely needed:
 
-- QMK keyboard: see [`qmk/README.md`](qmk/README.md).
+- QMK keyboard: its tooling installs itself on the work profile; building and
+  flashing the Corne are in [`qmk/README.md`](qmk/README.md).
 - Rosetta: macOS offers to install it the first time an Intel-only app opens.
 - hydra's MCP server for Claude Code (work machines): `claude mcp add --scope user hydra -- ~/.local/bin/hydra mcp`.
   User-scope servers live in `~/.claude.json`, Claude Code's own state file, which chezmoi doesn't manage.
