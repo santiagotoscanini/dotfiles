@@ -97,5 +97,12 @@
       "serverName": "claude.ai Spotify"
     }
   ],
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": {
+        "instructionFiles": "claude-md-and-agents-md"
+      }
+    }
+  },
   "theme": "auto"
 }
