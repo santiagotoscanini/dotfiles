@@ -100,6 +100,11 @@ brew "ffmpeg"    # Crop and convert screen recordings (GIF/MP4 for PRs)
 # ---- Media ----
 cask "spotify"  # Music streaming service
 
+# ---- Home server ----
+# From my own tap; trusted: true trusts only this cask, not everything in it.
+tap "santiagotoscanini/tap"
+cask "santiagotoscanini/tap/daedalus-agent", trusted: true  # Joins this Mac to the Daedalus home server: presence, telemetry, Claude Code remote control
+
 # ==================== personal ====================
 
 if mobile
@@ -119,11 +124,6 @@ if profile == "personal"
   # ---- VPN and security ----
   cask "protonvpn"                 # ProtonVPN for secure VPN access
   mas "WireGuard", id: 1451685025  # WireGuard VPN
-
-  # ---- Home server ----
-  # From my own tap; trusted: true trusts only this cask, not everything in it.
-  tap "santiagotoscanini/tap"
-  cask "santiagotoscanini/tap/daedalus-agent", trusted: true  # Joins this Mac to the Daedalus home server: presence, telemetry, Claude Code remote control
 
   # ---- Gaming ----
   cask "8bitdo-ultimate-software-v2"  # 8BitDo controller configuration
