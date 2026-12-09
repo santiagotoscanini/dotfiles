@@ -39,7 +39,7 @@ There is no other tooling: no build step, no custom CLI.
 
 | Path | Purpose |
 |---|---|
-| `Brewfile` | Ruby DSL: `brew`, `cask`, `mas`, `npm` entries in base / `if mobile` / `if profile == "personal"` / `if profile == "work"` sections, grouped by purpose with a trailing comment each |
+| `Brewfile` | Ruby DSL: `brew`, `cask`, `mas`, `npm` entries in base / `if mobile` / `if ci` / `if profile == "personal"` / `if profile == "work"` sections, grouped by purpose with a trailing comment each |
 | `home/.chezmoi.toml.tmpl` | `chezmoi init` questions (`promptChoiceOnce` / `promptStringOnce`) → `[data]` plus chezmoi settings (edit command, diff pager, autoCommit, scriptEnv) |
 | `home/.chezmoidata/*.yaml` | Static data merged into templates: `identity` (name, GitHub user, personal email), `devDir` (projects folder: `~/Development/{personal,work}`, fixed), `ssh.key` (the one SSH key, `id_ed25519`), `ssh.s2` (home server host, user, the Proton Pass reference of its shared key, its pinned host key and the WireGuard tunnel name prefix), `macos.defaults` and `macos.restart`, `qmk` (profiles that get the QMK tooling, pinned toolchain and flasher downloads). **Cannot contain templates.** |
 | `home/.chezmoiexternal.toml` | Downloaded third-party code: Oh My Zsh, powerlevel10k, zsh-vi-mode (`archive`, `exact`), TPM, the pinned Supabase CLI (work), and a shallow QMK Firmware `git-repo` in `~/.local/share/qmk_firmware` (QMK profiles). Weekly refresh |
@@ -69,7 +69,7 @@ A template that renders to empty or whitespace is skipped, which is how
 
 | Script | Kind | Re-runs when |
 |---|---|---|
-| `run_onchange_before_10-brew-bundle` | `brew bundle --no-upgrade`, with `HOMEBREW_DOTFILES_PROFILE` and `HOMEBREW_DOTFILES_MOBILE`; on work machines it then clones hydra into `~/Development/personal/hydra` if missing (never pulls) and runs its `make link` (build, symlink `~/.local/bin/hydra`, unlink a Homebrew copy). On the QMK profiles (`.chezmoidata/qmk.yaml`) it unpacks QMK's pinned toolchains and flashers into `~/.local/share/qmk` when the pins change (chezmoi can't: the tarball has hard links). In an account that does not own the Homebrew prefix it runs as the owner through `sudo`, Brewfile on stdin (Homebrew supports one owning account; see README "Several accounts on one Mac") | Brewfile sha256, profile or mobile answer, or QMK pins change (all embedded in a comment) |
+| `run_onchange_before_10-brew-bundle` | `brew bundle --no-upgrade`, with `HOMEBREW_DOTFILES_PROFILE`, `HOMEBREW_DOTFILES_MOBILE` and `HOMEBREW_DOTFILES_CI`; on work machines it then clones hydra into `~/Development/personal/hydra` if missing (never pulls) and runs its `make link` (build, symlink `~/.local/bin/hydra`, unlink a Homebrew copy). On the QMK profiles (`.chezmoidata/qmk.yaml`) it unpacks QMK's pinned toolchains and flashers into `~/.local/share/qmk` when the pins change (chezmoi can't: the tarball has hard links). In an account that does not own the Homebrew prefix it runs as the owner through `sudo`, Brewfile on stdin (Homebrew supports one owning account; see README "Several accounts on one Mac") | Brewfile sha256, profile, mobile or CI answer, or QMK pins change (all embedded in a comment) |
 | `run_onchange_after_10-macos` | `mkdir -p` the projects/screenshot folders, `defaults write`, `killall`; on mobile development machines, `xcode-select --switch` to Xcode, license, first launch (`sudo`), iOS Simulator download. Fails (so it re-runs) while Xcode is missing or `sudo` has no terminal | `macos.yaml`, `folders.yaml` or the mobile answer changes |
 | `run_onchange_after_20-ssh-and-github` | `ssh-keygen` if missing, `allowed_signers`, `gh auth login` if needed, uploads the key as auth + signing key where GitHub lacks it, adds GitHub's host keys (from `gh api meta`) to `known_hosts`, installs missing gh extensions (`gh-stack`); on S2 machines, `pass-cli login` if needed and copies the S2 key from Proton Pass to `~/.ssh/s2` and adds S2's pinned host key to `known_hosts` | key, emails, GitHub user, S2 answer or the gh extension list change. Last on purpose: interactive (browser); a failure doesn't block the others and is retried next apply |
 
@@ -86,7 +86,7 @@ script depend on another file, embed its hash in a comment:
 
 ## Template cheatsheet
 
-- Data: `.profile`, `.workEmail`, `.s2`, `.mobileDev` (per machine; read `.s2` and `.mobileDev` with `dig "<key>" false .`
+- Data: `.profile`, `.workEmail`, `.s2`, `.mobileDev`, `.daedalusCi` (per machine; read `.s2`, `.mobileDev` and `.daedalusCi` with `dig "<key>" false .`
   so machines initialised before the question still render), `.devDir` (`Development`), `.identity.*`,
   `.ssh.key`, `.macos.*`, plus built-ins `.chezmoi.homeDir`, `.chezmoi.os`,
   `.chezmoi.arch`, `.chezmoi.workingTree` (repo root) and `.chezmoi.sourceDir`
@@ -117,7 +117,9 @@ working in other projects come here too: the global rules
 (`home/dot_config/agents/AGENTS.md`) send every system-wide tool through
 this file, so a request often arrives as "this project needs X". Pick the
 section by who needs it: base when every machine does, `work` or
-`personal` when only one profile does, `if mobile` for mobile development.
+`personal` when only one profile does, `if mobile` for mobile development, `if ci` for what the Daedalus agent's
+CI jobs need (they get their PATH from `zsh -l -c`, so PATH lines for them go
+in `.zshenv`, never `.zshrc`).
 Check that the Brewfile parses for both profiles (see "Verifying changes"),
 then, with the user's OK, `chezmoi apply` installs it: the brew script
 re-runs because the Brewfile's hash changed, and `--no-upgrade` means it

@@ -36,6 +36,7 @@ chezmoi init --source ~/Development/personal/dotfiles --apply santiagotoscanini
 | Work email (work machines only) | git commits under `~/Development/work` |
 | Connect this machine to the S2 home server | `ssh s2`: the `~/.ssh/config` host, and its key fetched from Proton Pass |
 | Set this machine up for mobile development | Xcode, the developer tools pointed at it, and the iOS Simulator |
+| Run CI jobs for Daedalus on this machine | The toolchain the GitHub Actions jobs the Daedalus agent runs here expect: `rustup`, with its `cargo`/`rustc` proxies on the login shell's PATH |
 
 Projects always live in `~/Development/personal` and `~/Development/work`
 (`home/.chezmoidata/folders.yaml`). git uses the personal email everywhere
@@ -144,7 +145,7 @@ symlink, `.tmpl` → rendered with machine data, `run_once_` / `run_onchange_`
 
 The profile chosen at `chezmoi init` drives:
 
-- **Brewfile**: base packages plus the `personal` or `work` section (`HOMEBREW_DOTFILES_PROFILE`), and the mobile development section when that answer is yes (`HOMEBREW_DOTFILES_MOBILE`).
+- **Brewfile**: base packages plus the `personal` or `work` section (`HOMEBREW_DOTFILES_PROFILE`), the mobile development section when that answer is yes (`HOMEBREW_DOTFILES_MOBILE`), and the Daedalus CI section likewise (`HOMEBREW_DOTFILES_CI`).
 - **Configs**: `~/.ssh/config` gets the home server host on machines that connect to S2 (any profile); `~/.config/git/config.work` only exists on work.
 
 ### Machine-only settings (not tracked)

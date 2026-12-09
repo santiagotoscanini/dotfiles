@@ -3,13 +3,14 @@
 # Installs everything in the repo's Brewfile for this machine's profile.
 #
 # run_onchange: chezmoi re-runs this only when the rendered script changes.
-# The hash below changes whenever the Brewfile, the profile or the mobile
-# answer changes, so
+# The hash below changes whenever the Brewfile, the profile, the mobile or
+# the CI answer changes, so
 # editing the Brewfile and running `chezmoi apply` installs the new entries.
 #
 #   Brewfile sha256: {{ include (joinPath .chezmoi.workingTree "Brewfile") | sha256sum }}
 #   Profile:         {{ .profile }}
 #   Mobile:          {{ dig "mobileDev" false . }}
+#   Daedalus CI:     {{ dig "daedalusCi" false . }}
 #
 # On work machines it then makes sure hydra runs from its checkout, and on
 # the QMK profiles (.chezmoidata/qmk.yaml) it installs QMK's toolchains and
@@ -28,6 +29,7 @@ if [ "$owner" = "$(id -un)" ]; then
   log "Installing Brewfile packages for the {{ .profile }} profile"
   HOMEBREW_DOTFILES_PROFILE={{ .profile | quote }} \
   HOMEBREW_DOTFILES_MOBILE={{ dig "mobileDev" false . | toString | quote }} \
+  HOMEBREW_DOTFILES_CI={{ dig "daedalusCi" false . | toString | quote }} \
     brew bundle --file="$brewfile" --no-upgrade
 else
   # Homebrew supports one owning account per install. On a Mac with several
@@ -41,6 +43,7 @@ else
   log "Installing Brewfile packages for the {{ .profile }} profile as $owner, who owns Homebrew"
   (cd / && sudo -Hu "$owner" env HOMEBREW_DOTFILES_PROFILE={{ .profile | quote }} \
     HOMEBREW_DOTFILES_MOBILE={{ dig "mobileDev" false . | toString | quote }} \
+    HOMEBREW_DOTFILES_CI={{ dig "daedalusCi" false . | toString | quote }} \
     "$prefix/bin/brew" bundle --file=- --no-upgrade) < "$brewfile"
 fi
 {{- if eq .profile "work" }}

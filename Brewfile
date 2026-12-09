@@ -8,7 +8,8 @@
 #
 # The variables need the HOMEBREW_ prefix: brew strips other environment
 # variables before it evaluates this file. An unset profile means "personal";
-# HOMEBREW_DOTFILES_MOBILE=true adds the mobile development section.
+# HOMEBREW_DOTFILES_MOBILE=true adds the mobile development section and
+# HOMEBREW_DOTFILES_CI=true the Daedalus CI one.
 #
 # Every profile includes the base section. The mas entries need you to be
 # signed in to the App Store; the npm entries need npm on PATH.
@@ -20,6 +21,8 @@ unless PROFILES.include?(profile)
 end
 # The "mobile development" answer from `chezmoi init`. Unset means no.
 mobile = ENV.fetch("HOMEBREW_DOTFILES_MOBILE", "false") == "true"
+# The "CI jobs for Daedalus" answer from `chezmoi init`. Unset means no.
+ci = ENV.fetch("HOMEBREW_DOTFILES_CI", "false") == "true"
 
 # Fonts go to /Library/Fonts instead of the default ~/Library/Fonts: on a Mac
 # with several accounts, brew runs as the account that owns Homebrew, so a
@@ -39,6 +42,7 @@ go "github.com/windtf/wireproxy/cmd/wireproxy"  # WireGuard as a plain process: 
 # ---- Shell and CLI tools ----
 brew "fd"         # Fast alternative to find (nvim file tree search)
 brew "fzf"        # Command-line fuzzy finder
+brew "pnpm"       # JavaScript package manager (work monorepo, Daedalus CI jobs); switches to a repo's pinned version
 brew "ripgrep"    # Lightning-fast recursive text search tool (also used by nvim)
 brew "tree"       # Tree for directory listing
 brew "witr"       # WITR - Explain process
@@ -113,6 +117,14 @@ if mobile
   brew "cocoapods"              # iOS native dependencies for React Native / Expo builds (pod install)
 end
 
+if ci
+  # ---- Daedalus CI ----
+  # What the GitHub Actions jobs the Daedalus agent runs on this Mac call
+  # directly. They also use git, gh, node and pnpm (base), jq (ships with
+  # macOS) and codesign, lipo, notarytool and stapler (Command Line Tools).
+  brew "rustup"  # Rust toolchain installer and cargo/rustc proxies; keg-only, on PATH from .zshenv
+end
+
 if profile == "personal"
   # ---- Communication ----
   cask "discord"   # Voice, video, and text communication platform
@@ -146,7 +158,6 @@ if profile == "work"
   cask "grok-bot", args: { appdir: "~/Applications" }  # xAI's Grok Bot: AI teammates across apps and tools
 
   # ---- Flai monorepo ----
-  brew "pnpm"            # Workspace package manager; switches to the repo's pinned version
   brew "redis"           # Redis server for the local stack (run by process-compose, not brew services)
   brew "versitygw"       # Local S3 server (replaces LocalStack; objects are plain files)
   brew "awscli"          # AWS CLI, for the local S3 (verify-flai-core's s3.sh)
