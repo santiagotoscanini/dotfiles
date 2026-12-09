@@ -17,9 +17,11 @@ macos-titlebar-style = tabs
 # the same.
 macos-window-buttons = hidden
 
-# Slightly see-through, with the macOS glass blur behind (restart to change).
+# Slightly see-through, with a blur behind (restart to change). Not the
+# macOS glass blur (macos-glass-*): it draws its own material over the theme's
+# background and ignores the opacity, which washes out text in light mode.
 background-opacity = 0.92
-background-blur = macos-glass-regular
+background-blur = 20
 
 # Room around the text. `extend` paints the padding with the colour of the
 # nearest cell, so Neovim and tmux reach the window edge with no frame.
@@ -30,7 +32,9 @@ window-padding-color = extend
 
 # Cleaner text edges where coloured text meets a coloured background.
 alpha-blending = linear-corrected
-# Never let text become invisible against its background.
+# Never let text become invisible against its background. Only a safety net:
+# above about 1.5 Ghostty swaps any colour below the ratio for black or white,
+# so readable colours belong in the palette (themes/), not here.
 minimum-contrast = 1.1
 
 # Splits: a gentle dim on the ones without focus.
