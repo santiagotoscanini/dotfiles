@@ -42,6 +42,7 @@ go "github.com/windtf/wireproxy/cmd/wireproxy"  # WireGuard as a plain process: 
 # ---- Shell and CLI tools ----
 brew "fd"         # Fast alternative to find (nvim file tree search)
 brew "fzf"        # Command-line fuzzy finder
+brew "openssl"    # OpenSSL, latest major (alias follows openssl@N); replaces macOS's LibreSSL on PATH
 brew "pnpm"       # JavaScript package manager (work monorepo, Daedalus CI jobs); switches to a repo's pinned version
 brew "ripgrep"    # Lightning-fast recursive text search tool (also used by nvim)
 brew "tree"       # Tree for directory listing
@@ -81,10 +82,11 @@ brew "tmux"          # Terminal multiplexer for managing sessions
 # ---- Development ----
 # cask "visual-studio-code" # Settings kept in linked/vscode; deployed once installed
 
-# ---- Claude ----
+# ---- Coding agents ----
 cask "claude"                                # Claude desktop app
 cask "claude-code@latest"                    # Claude Code CLI (latest channel), also used by Obsidian's Agent Client plugin
 npm "@agentclientprotocol/claude-agent-acp"  # ACP adapter: lets Agent Client (Obsidian) drive Claude Code
+cask "codex"                                 # OpenAI Codex CLI: coding agent in the terminal
 cask "t3-code"                               # T3 Code: minimal GUI for running coding agents
 
 # ---- Apps ----
