@@ -86,8 +86,8 @@ sidetone = false
 [devices."unit:42c79f46".bindings.GestureButton]
 Up = "MissionControl"
 Down = "ShowDesktop"
-Left = "PrevTab"
-Right = "NextTab"
+Left = "NextDesktop"
+Right = "PreviousDesktop"
 Click = "MissionControl"
 
 [devices."unit:42c79f46".smartshift]
