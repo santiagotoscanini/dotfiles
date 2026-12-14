@@ -92,6 +92,7 @@ cask "t3-code"                               # T3 Code: minimal GUI for running 
 # ---- Apps ----
 cask "wispr-flow"     # Voice-to-text dictation
 cask "google-chrome"  # Web browser
+cask "aside"          # Aside: web browser with a built-in AI assistant
 cask "ticktick"       # TickTick for task management
 cask "obsidian"       # Notes vault; also links the `obsidian` CLI into the Homebrew bin
 
