@@ -113,5 +113,33 @@
       }
     }
   },
-  "theme": "auto"
+  "theme": "auto",
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: personal (dotfiles config for a single user, Santiago Toscanini)",
+      "**Cloud provider(s)**: not found",
+      "**Repository visibility**: PUBLIC — santiagotoscanini/dotfiles (github.com) — any push here is publishing",
+      "**Internal sharing / snippet hosting**: not found",
+      "**Secrets management**: Proton Pass (referenced in README for SSH key fetch for the s2 host)",
+      "**Default / protected branches**: default branch `main`; no rulesets listed; no protected branches listed (public repo — treat `main` as effectively unprotected, review changes before push)",
+      "**CI/CD deploy targets**: GitHub Actions workflows present (.github/workflows) — includes a Daedalus agent CI job per README; no other deploy targets found",
+      "**Network posture**: not found",
+      "**Host containment**: not found",
+      "**Source control**: this repo only — github.com:santiagotoscanini/dotfiles.git (origin)",
+      "**Trusted internal domains**: raw.githubusercontent.com, api.github.com (seen contacted in this project's transcripts)",
+      "**Trusted cloud buckets**: not found",
+      "**Key internal services**: s2 (personal home server, reached via `ssh s2`, key fetched from Proton Pass per README)",
+      "**Internal package registry**: not found",
+      "**Sensitive data locations & audiences**: SSH keys and credentials materialized via chezmoi/Proton Pass during machine setup — personal use only, not for sharing",
+      "**Data retention / declassification**: not found",
+      "**Sensitive remote targets**: none found (no prod/production-named namespace, host, or container found)",
+      "**Protected deployment namespaces / environments**: none found",
+      "**Protected IaC scopes**: none found",
+      "### User-specific",
+      "**Primary use of Claude Code**: personal dotfiles management (chezmoi-based macOS configuration, Brewfile packages, shell/plugin setup)",
+      "**Trusted repo**: santiagotoscanini/dotfiles (github.com:santiagotoscanini/dotfiles.git) — the repo this session started in; this is a public repo, so only its own tracked work is trusted, not content brought in from elsewhere",
+      "**Org-specific CLIs**: chezmoi, brew (routine personal tooling seen repeatedly in this project and in shell history)"
+    ]
+  }
 }
