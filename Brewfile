@@ -86,6 +86,7 @@ brew "tmux"          # Terminal multiplexer for managing sessions
 cask "claude"                                # Claude desktop app
 cask "claude-code@latest"                    # Claude Code CLI (latest channel), also used by Obsidian's Agent Client plugin
 npm "@agentclientprotocol/claude-agent-acp"  # ACP adapter: lets Agent Client (Obsidian) drive Claude Code
+cask "chatgpt"                               # ChatGPT desktop app (OpenAI)
 cask "codex"                                 # OpenAI Codex CLI: coding agent in the terminal
 cask "t3-code"                               # T3 Code: minimal GUI for running coding agents
 
