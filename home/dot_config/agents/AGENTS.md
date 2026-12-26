@@ -6,6 +6,13 @@ Applies to every project on this machine. A project's own `AGENTS.md` /
 Deployed by chezmoi from the dotfiles repo (`$DOTFILES_DIR`), file
 `home/dot_config/agents/AGENTS.md`. Edit it there, not in `~/.config`.
 
+## Local project instructions
+
+At the start of each session, check the repository root for `AGENTS.local.md`.
+If present, read it before starting work and follow it alongside the project's
+`AGENTS.md`. If `CLAUDE.local.md` points to the same file and you already
+loaded it, read it only once.
+
 ## Installing dependencies
 
 Every machine is rebuilt from the dotfiles repo, so anything installed outside
